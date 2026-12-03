@@ -2,6 +2,8 @@
 
 Персональное веб-приложение для учёта, контроля и аналитики регулярных подписок с автоматической конвертацией валют и локальным хранением данных.
 
+**Онлайн-версия (RU / EN):** [subtracker-kz49bd.freebuff.site](https://subtracker-kz49bd.freebuff.site)
+
 ## Ключевые возможности
 
 - **Единый реестр подписок**: добавление, редактирование, удаление и режим паузы без потери данных.
@@ -42,7 +44,9 @@
 ```text
 src/
   types/
-    subscription.ts     # Типы (Currency, BillingCycle, Category, Subscription, ExchangeRates) и константы (CURRENCY_SYMBOLS, CATEGORY_LABELS)
+    subscription.ts     # Типы (Currency, BillingCycle, Category, Subscription, ExchangeRates) и константы (CURRENCY_SYMBOLS)
+  i18n/
+    index.ts            # Словари RU/EN (translations, Dictionary, Locale), zustand-стор языка с persist (useLanguageStore) и хук useTranslation
   utils/
     currency.ts         # Загрузка курсов (fetchExchangeRates), конвертация (convertAmount), форматирование (formatMoney)
     calculations.ts     # Работа с датами (resolveNextBillingDate, getDaysUntilBilling, isUrgentBilling), KPI (calculateKPIs, getMonthlyEquivalent)
@@ -50,7 +54,7 @@ src/
   store/
     useSubscriptionStore.ts  # Zustand-стор с persist, экшены (add/update/delete/toggle, setBaseCurrency, loadRates, loadDemoData, фильтры)
   components/
-    Header.tsx          # Шапка: логотип, селектор базовой валюты, обновление курсов, демо-данные, добавить подписку
+    Header.tsx          # Шапка: логотип, переключатель языка RU/EN, селектор базовой валюты, обновление курсов, демо-данные, добавить подписку
     KpiDashboard.tsx    # Карточки KPI + аналитика по категориям
     FilterBar.tsx       # Поиск и чипы категорий
     SubscriptionList.tsx     # Реестр подписок с фильтрацией, сортировкой и пустыми состояниями
