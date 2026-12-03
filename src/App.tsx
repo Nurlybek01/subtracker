@@ -5,6 +5,7 @@ import { FilterBar } from './components/FilterBar';
 import { SubscriptionList } from './components/SubscriptionList';
 import { SubscriptionModal } from './components/SubscriptionModal';
 import { useSubscriptionStore } from './store/useSubscriptionStore';
+import { useTranslation } from './i18n';
 import type { Subscription } from './types/subscription';
 
 export default function App() {
@@ -22,10 +23,16 @@ export default function App() {
   };
 
   const { loadRates } = useSubscriptionStore();
+  const { t } = useTranslation();
 
   useEffect(() => {
     loadRates();
   }, [loadRates]);
+
+  useEffect(() => {
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.documentTitle;
+  }, [t]);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -49,7 +56,7 @@ export default function App() {
       />
 
       <footer className="border-t border-ocean/20 bg-white/50 py-3 text-center text-xs text-ocean/60">
-        Данные хранятся локально в браузере (localStorage)
+        {t.footer.storage}
       </footer>
     </div>
   );

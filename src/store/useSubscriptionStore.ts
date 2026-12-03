@@ -4,6 +4,7 @@ import type { Currency, Category, Subscription } from '../types/subscription';
 import type { ExchangeRates } from '../types/subscription';
 import { fetchExchangeRates } from '../utils/currency';
 import { getDemoSubscriptions } from '../utils/demoData';
+import type { Locale } from '../i18n';
 
 interface SubscriptionStore {
   subscriptions: Subscription[];
@@ -19,7 +20,7 @@ interface SubscriptionStore {
   toggleSubscriptionActive: (id: string) => void;
   setBaseCurrency: (currency: Currency) => void;
   loadRates: (force?: boolean) => Promise<void>;
-  loadDemoData: () => void;
+  loadDemoData: (locale?: Locale) => void;
   setSearchQuery: (query: string) => void;
   setSelectedCategory: (category: Category | 'all') => void;
 }
@@ -78,9 +79,9 @@ export const useSubscriptionStore = create<SubscriptionStore>()(
         }
       },
 
-      loadDemoData: () =>
+      loadDemoData: (locale) =>
         set({
-          subscriptions: getDemoSubscriptions(),
+          subscriptions: getDemoSubscriptions(locale),
         }),
 
       setSearchQuery: (searchQuery) =>

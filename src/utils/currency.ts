@@ -81,10 +81,14 @@ const CURRENCY_DECIMALS: Record<Currency, number> = {
   EUR: 2,
 };
 
-export function formatMoney(amount: number, currency: Currency): string {
+export function formatMoney(
+  amount: number,
+  currency: Currency,
+  locale = 'ru-RU'
+): string {
   const decimals = CURRENCY_DECIMALS[currency] ?? 2;
   try {
-    return new Intl.NumberFormat('ru-RU', {
+    return new Intl.NumberFormat(locale, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
       style: 'currency',

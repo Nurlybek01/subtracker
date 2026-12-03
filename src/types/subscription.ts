@@ -34,12 +34,3 @@ export const CURRENCY_SYMBOLS: Record<Currency, string> = {
   EUR: '€',
   RUB: '₽',
 };
-
-export const CATEGORY_LABELS: Record<Category, string> = {
-  streaming: 'Стриминги и кино',
-  ai: 'Нейросети и ИИ',
-  cloud: 'Облако и софт',
-  fitness: 'Фитнес и здоровье',
-  music: 'Музыка',
-  other: 'Другое',
-};

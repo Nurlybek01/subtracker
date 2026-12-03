@@ -1,8 +1,30 @@
 import { addDays, format } from 'date-fns';
 import type { Subscription } from '../types/subscription';
+import type { Locale } from '../i18n';
 
-export const getDemoSubscriptions = (): Subscription[] => {
+const DEMO_TEXT: Record<
+  Locale,
+  { chatgptNote: string; yandexPlus: string; icloud: string; netflixNote: string; gym: string }
+> = {
+  ru: {
+    chatgptNote: 'Для работы и учёбы',
+    yandexPlus: 'Яндекс Плюс',
+    icloud: 'iCloud+ 200 ГБ',
+    netflixNote: 'Поставил на паузу до выхода нового сезона',
+    gym: 'Годовой абонемент в зал',
+  },
+  en: {
+    chatgptNote: 'For work and studies',
+    yandexPlus: 'Yandex Plus',
+    icloud: 'iCloud+ 200 GB',
+    netflixNote: 'Paused until the new season comes out',
+    gym: 'Annual gym membership',
+  },
+};
+
+export const getDemoSubscriptions = (locale: Locale = 'ru'): Subscription[] => {
   const today = new Date();
+  const text = DEMO_TEXT[locale];
 
   return [
     {
@@ -14,11 +36,11 @@ export const getDemoSubscriptions = (): Subscription[] => {
       nextBillingDate: format(addDays(today, 2), 'yyyy-MM-dd'), // через 2 дня
       category: 'ai',
       isActive: true,
-      note: 'Для работы и учёбы',
+      note: text.chatgptNote,
     },
     {
       id: 'demo-2',
-      name: 'Яндекс Плюс',
+      name: text.yandexPlus,
       price: 1499,
       currency: 'KZT',
       billingCycle: 'monthly',
@@ -28,7 +50,7 @@ export const getDemoSubscriptions = (): Subscription[] => {
     },
     {
       id: 'demo-3',
-      name: 'iCloud+ 200 ГБ',
+      name: text.icloud,
       price: 2.99,
       currency: 'USD',
       billingCycle: 'monthly',
@@ -45,11 +67,11 @@ export const getDemoSubscriptions = (): Subscription[] => {
       nextBillingDate: format(addDays(today, 18), 'yyyy-MM-dd'),
       category: 'streaming',
       isActive: false, // на паузе
-      note: 'Поставил на паузу до выхода нового сезона',
+      note: text.netflixNote,
     },
     {
       id: 'demo-5',
-      name: 'Годовой абонемент в зал',
+      name: text.gym,
       price: 120000,
       currency: 'KZT',
       billingCycle: 'yearly',

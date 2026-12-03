@@ -1,12 +1,13 @@
 import { Search, X } from 'lucide-react';
 import { useSubscriptionStore } from '../store/useSubscriptionStore';
+import { useTranslation } from '../i18n';
 import type { Category } from '../types/subscription';
-import { CATEGORY_LABELS } from '../types/subscription';
 
 const CATEGORIES: Category[] = ['streaming', 'ai', 'cloud', 'fitness', 'music', 'other'];
 
 export function FilterBar() {
   const { searchQuery, setSearchQuery, selectedCategory, setSelectedCategory, subscriptions } = useSubscriptionStore();
+  const { t } = useTranslation();
 
   const countByCategory: Record<Category, number> = {
     streaming: 0,
@@ -37,7 +38,7 @@ export function FilterBar() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Поиск по названию или заметке..."
+            placeholder={t.filter.searchPlaceholder}
             className="w-full rounded-lg border border-ocean/20 bg-white/90 px-3 py-2 pl-9 text-sm text-ocean placeholder-ocean/40 outline-none focus:border-teal focus:ring-2 focus:ring-teal/20"
           />
 
@@ -62,7 +63,7 @@ export function FilterBar() {
                 : 'bg-white/80 text-slate-700 border border-ocean/15 hover:bg-teal/10'
             }`}
           >
-            Все ({totalCount})
+            {t.filter.all} ({totalCount})
           </button>
 
           {CATEGORIES.map((category) => (
@@ -76,7 +77,7 @@ export function FilterBar() {
                   : 'bg-white/80 text-slate-700 border border-ocean/15 hover:bg-teal/10'
               }`}
             >
-              {CATEGORY_LABELS[category]} ({countByCategory[category]})
+              {t.categories[category]} ({countByCategory[category]})
             </button>
           ))}
         </div>

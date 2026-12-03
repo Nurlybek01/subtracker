@@ -4,6 +4,8 @@ import type { Subscription, Currency } from '../types/subscription';
 import { getDaysUntilBilling, isUrgentBilling, getMonthlyEquivalent } from '../utils/calculations';
 import { formatMoney, convertAmount, FALLBACK_RATES_BY_BASE } from '../utils/currency';
 import { useSubscriptionStore } from '../store/useSubscriptionStore';
+import { useTranslation } from '../i18n';
+import type { Dictionary } from '../i18n';
 
 interface SubscriptionCardProps {
   subscription: Subscription;
@@ -12,11 +14,11 @@ interface SubscriptionCardProps {
   onEdit: (subscription: Subscription) => void;
 }
 
-function daysBadge(daysLeft: number) {
+function daysBadge(daysLeft: number, t: Dictionary) {
   if (daysLeft === 0) {
     return (
       <span className="inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700">
-        Сегодня
+        {t.kpi.today}
       </span>
     );
   }
@@ -24,14 +26,14 @@ function daysBadge(daysLeft: number) {
   if (daysLeft === 1) {
     return (
       <span className="inline-flex items-center rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700">
-        Завтра
+        {t.kpi.tomorrow}
       </span>
     );
   }
 
   return (
     <span className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-      Через {daysLeft} дн.
+      {t.kpi.inDays(daysLeft)}
     </span>
   );
 }
@@ -43,6 +45,7 @@ export function SubscriptionCard({
   onEdit,
 }: SubscriptionCardProps) {
   const { toggleSubscriptionActive, deleteSubscription } = useSubscriptionStore();
+  const { t, locale } = useTranslation();
 
   const daysLeft = getDaysUntilBilling(subscription.nextBillingDate, subscription.billingCycle);
   const isUrgent = isUrgentBilling(subscription.nextBillingDate, subscription.billingCycle);
@@ -78,33 +81,33 @@ export function SubscriptionCard({
 
             {isPaused ? (
               <span className="inline-flex items-center rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600">
-                На паузе
+                {t.card.paused}
               </span>
             ) : isUrgentVisible ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
                 <AlertTriangle className="h-3 w-3" />
-                {daysBadge(daysLeft)}
+                {daysBadge(daysLeft, t)}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full bg-ocean/10 px-2 py-0.5 text-xs font-medium text-ocean">
                 <AlertTriangle className="h-3 w-3 text-ocean/60" />
-                {daysBadge(daysLeft)}
+                {daysBadge(daysLeft, t)}
               </span>
             )}
           </div>
 
           <div className="mt-1 flex flex-wrap items-baseline gap-2 text-sm text-ocean/70">
-            <span>{formatMoney(subscription.price, subscription.currency)}</span>
+            <span>{formatMoney(subscription.price, subscription.currency, locale)}</span>
 
             {subscription.currency !== baseCurrency && (
               <span className="text-ocean/50">
-                = {formatMoney(inBaseCurrency, baseCurrency)}
+                = {formatMoney(inBaseCurrency, baseCurrency, locale)}
               </span>
             )}
 
             {monthlyInBaseCurrency !== null && (
               <span className="text-teal">
-                ≈ {formatMoney(monthlyInBaseCurrency, baseCurrency)} / мес.
+                ≈ {formatMoney(monthlyInBaseCurrency, baseCurrency, locale)} {t.card.perMonth}
               </span>
             )}
           </div>
@@ -119,12 +122,12 @@ export function SubscriptionCard({
             {isPaused ? (
               <>
                 <Play className="h-4 w-4 inline mr-1" />
-                Возобновить
+                {t.card.resume}
               </>
             ) : (
               <>
                 <Pause className="h-4 w-4 inline mr-1" />
-                Пауза
+                {t.card.pause}
               </>
             )}
           </button>

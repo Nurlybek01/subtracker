@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSubscriptionStore } from '../store/useSubscriptionStore';
 import type { Subscription, Currency, BillingCycle, Category } from '../types/subscription';
-import { CATEGORY_LABELS } from '../types/subscription';
+import { useTranslation } from '../i18n';
 
 const CATEGORIES: Category[] = ['streaming', 'ai', 'cloud', 'fitness', 'music', 'other'];
 
@@ -13,6 +13,7 @@ interface SubscriptionModalProps {
 
 export function SubscriptionModal({ isOpen, onClose, editingSubscription }: SubscriptionModalProps) {
   const { baseCurrency, addSubscription, updateSubscription } = useSubscriptionStore();
+  const { t } = useTranslation();
 
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -21,7 +22,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
   const [nextBillingDate, setNextBillingDate] = useState(new Date().toISOString().slice(0, 10));
   const [category, setCategory] = useState<Category>('other');
   const [note, setNote] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<'name' | 'price' | null>(null);
 
   const isEditing = editingSubscription !== null && editingSubscription !== undefined;
 
@@ -44,7 +45,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
         setCategory('other');
         setNote('');
       }
-      setError(null);
+      setErrorKey(null);
     }
   }, [isOpen, isEditing, editingSubscription, baseCurrency]);
 
@@ -62,19 +63,19 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
   }, [isOpen, onClose]);
 
   const handleSubmit = () => {
-    setError(null);
+    setErrorKey(null);
 
     const trimmedName = name.trim();
 
     if (trimmedName.length === 0) {
-      setError('Укажите название подписки');
+      setErrorKey('name');
       return;
     }
 
     const priceNumber = Number(price);
 
     if (Number.isNaN(priceNumber) || priceNumber <= 0) {
-      setError('Стоимость должна быть больше нуля');
+      setErrorKey('price');
       return;
     }
 
@@ -114,7 +115,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
       <div className="w-full max-w-lg bg-white rounded-xl border border-ocean/20 shadow-xl p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-ocean">
-            {isEditing ? 'Редактировать подписку' : 'Новая подписка'}
+            {isEditing ? t.modal.editTitle : t.modal.createTitle}
           </h2>
 
           <button
@@ -129,20 +130,20 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
         <div className="mt-4 space-y-4">
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Название
+              {t.modal.name}
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Например: Spotify, ChatGPT Plus"
+              placeholder={t.modal.namePlaceholder}
               className="w-full rounded-lg border border-ocean/20 bg-white px-3 py-2 text-sm text-ocean placeholder-ocean/40 focus:border-teal focus:ring-2 focus:ring-teal/20 outline-none"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Стоимость
+              {t.modal.price}
             </label>
             <input
               type="number"
@@ -156,7 +157,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
 
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Валюта
+              {t.modal.currency}
             </label>
             <select
               value={currency}
@@ -172,21 +173,21 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
 
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Периодичность
+              {t.modal.billingCycle}
             </label>
             <select
               value={billingCycle}
               onChange={(e) => setBillingCycle(e.target.value as BillingCycle)}
               className="w-full rounded-lg border border-ocean/20 bg-white px-3 py-2 text-sm text-ocean focus:border-teal focus:ring-2 focus:ring-teal/20 outline-none"
             >
-              <option value="monthly">Ежемесячно</option>
-              <option value="yearly">Ежегодно</option>
+              <option value="monthly">{t.modal.monthly}</option>
+              <option value="yearly">{t.modal.yearly}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Дата следующего списания
+              {t.modal.nextBillingDate}
             </label>
             <input
               type="date"
@@ -198,7 +199,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
 
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Категория
+              {t.modal.category}
             </label>
             <select
               value={category}
@@ -207,7 +208,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
-                  {CATEGORY_LABELS[cat]}
+                  {t.categories[cat]}
                 </option>
               ))}
             </select>
@@ -215,20 +216,20 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
 
           <div>
             <label className="block text-sm font-medium text-ocean mb-1">
-              Заметка
+              {t.modal.note}
             </label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
               className="w-full rounded-lg border border-ocean/20 bg-white px-3 py-2 text-sm text-ocean placeholder-ocean/40 focus:border-teal focus:ring-2 focus:ring-teal/20 outline-none resize-none"
-              placeholder="Краткая заметка (необязательно)"
+              placeholder={t.modal.notePlaceholder}
             />
           </div>
         </div>
 
-        {error && (
-          <p className="mt-3 text-sm text-red-700">{error}</p>
+        {errorKey && (
+          <p className="mt-3 text-sm text-red-700">{t.modal.errors[errorKey]}</p>
         )}
 
         <div className="mt-5 flex items-center justify-end gap-3">
@@ -237,7 +238,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
             onClick={onClose}
             className="rounded-lg bg-ocean/10 px-4 py-2 text-sm font-medium text-ocean transition-colors hover:bg-ocean/20"
           >
-            Отмена
+            {t.modal.cancel}
           </button>
 
           <button
@@ -245,7 +246,7 @@ export function SubscriptionModal({ isOpen, onClose, editingSubscription }: Subs
             onClick={handleSubmit}
             className="rounded-lg bg-teal px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal/90"
           >
-            {isEditing ? 'Сохранить' : 'Создать'}
+            {isEditing ? t.modal.save : t.modal.create}
           </button>
         </div>
       </div>
